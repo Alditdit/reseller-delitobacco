@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Peta Reseller Indonesia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0b1120;--surface:#15322e;--surface2:#134942;--surface3:#243247;
+  --border:rgba(255,255,255,0.08);--accent:#e2c772;--accent2:#f1dfa8;
+  --green:#34d399;--text:#f0f6ff;--muted:#607898;--wa:#25d366;
+} 
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+header{height:58px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;z-index:900;position:relative}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:grid;place-items:center;font-size:15px}
+.logo-text{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:-2px}
+.hstats{display:flex;gap:10px;align-items:center}
+.hpill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:5px}
+.hpill b{color:var(--accent)}
+
+.app{display:flex;height:calc(100% - 58px);overflow:hidden}
+
+.sidebar{width:300px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:400}
+.sb-top{padding:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:8px 12px 8px 34px;color:var(--text);font-family:inherit;font-size:12px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted)}
+.flabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:rgba(56,189,248,.12);border-color:var(--accent);color:var(--accent)}
+
+.btn-add-sb{margin:10px 12px 0;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(129,140,248,.12));border:1px solid rgba(56,189,248,.28);border-radius:9px;padding:8px 12px;color:var(--accent);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;width:calc(100% - 24px)}
+.btn-add-sb:hover{background:rgba(56,189,248,.2);transform:translateY(-1px)}
+
+.rlist{flex:1;overflow-y:auto;padding:8px}
+.rlist::-webkit-scrollbar{width:3px}
+.rlist::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.rcount{font-size:10px;color:var(--muted);padding:4px 4px 8px;font-weight:600}
+.rcount b{color:var(--accent)}
+
+.rcard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:6px;cursor:pointer;transition:all .15s;display:flex;gap:9px;align-items:flex-start}
+.rcard:hover{border-color:rgba(56,189,248,.35);transform:translateX(2px)}
+.rcard.on{border-color:var(--accent);background:rgba(56,189,248,.07)}
+.rcard-av{width:38px;height:38px;border-radius:9px;overflow:hidden;flex-shrink:0;border:2px solid var(--border)}
+.rcard-av img{width:100%;height:100%;object-fit:cover}
+.rcard-body{flex:1;min-width:0}
+.rcard-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard-city{font-size:10px;color:var(--muted);margin-top:2px}
+.rcard-rat{font-size:10px;color:#fbbf24;margin-top:3px}
+.wbadge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;flex-shrink:0;align-self:flex-start;white-space:nowrap}
+
+.export-bar{padding:8px 12px;border-top:1px solid var(--border);flex-shrink:0;display:flex;gap:7px}
+.btn-exp{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.btn-exp:hover{border-color:var(--green);color:var(--green)}
+.btn-exp.c2:hover{border-color:var(--accent2);color:var(--accent2)}
+
+.mapwrap{flex:1;position:relative;overflow:hidden}
+#map{width:100%;height:100%}
+
+/* ── MARKER WITH NAME ── */
+.pin-wrap{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin-head{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid rgba(255,255,255,.9);overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.pin-head img{width:130%;height:130%;object-fit:cover;transform:rotate(45deg)}
+.pin-lbl{margin-top:3px;background:rgba(11,17,32,.9);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.4);font-family:'Plus Jakarta Sans',sans-serif}
+
+/* ── LEAFLET OVERRIDES ── */
+.leaflet-container{background:#0d1526}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+.leaflet-bar{border:1px solid var(--border)!important;border-radius:10px!important;overflow:hidden}
+.leaflet-popup-content-wrapper{background:var(--surface)!important;border:1px solid rgba(56,189,248,.3)!important;border-radius:14px!important;box-shadow:0 20px 50px rgba(0,0,0,.6)!important;padding:0!important;overflow:hidden;min-width:280px!important}
+.leaflet-popup-tip{background:var(--surface)!important}
+.leaflet-popup-content{margin:0!important;width:100%!important}
+.leaflet-popup-close-button{color:var(--muted)!important;font-size:18px!important;top:8px!important;right:10px!important;z-index:10}
+.leaflet-popup-close-button:hover{color:var(--text)!important}
+
+/* ── POPUP CONTENT ── */
+.pu-head{background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(129,140,248,.1));padding:14px;display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--border)}
+.pu-av{width:50px;height:50px;border-radius:11px;overflow:hidden;border:2px solid rgba(56,189,248,.4);flex-shrink:0}
+.pu-av img{width:100%;height:100%;object-fit:cover}
+.pu-title{font-size:14px;font-weight:800;line-height:1.2}
+.pu-city{font-size:11px;color:var(--muted);margin-top:3px}
+.pu-stars{color:#fbbf24;font-size:12px;margin-top:3px}
+.pu-stars span{font-size:10px;color:var(--muted);font-weight:600}
+.pu-body{padding:11px 14px}
+.pu-desc{font-size:11px;color:#94a3b8;line-height:1.55;margin-bottom:9px}
+.pu-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+.pu-tag{background:rgba(129,140,248,.15);border:1px solid rgba(129,140,248,.28);border-radius:20px;padding:2px 9px;font-size:10px;font-weight:700;color:var(--accent2)}
+.pu-addr{font-size:10px;color:var(--muted);display:flex;gap:5px;align-items:flex-start;margin-bottom:10px;line-height:1.4}
+.pu-actions{display:flex;gap:7px}
+.btn-wa{flex:1;background:var(--wa);color:#fff;border:none;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;transition:opacity .2s}
+.btn-wa:hover{opacity:.85}
+.btn-gm{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;transition:all .2s}
+.btn-gm:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── CLUSTER LIST POPUP ── */
+.cl-popup{padding:12px;min-width:220px;max-height:300px;overflow-y:auto}
+.cl-popup::-webkit-scrollbar{width:3px}
+.cl-popup::-webkit-scrollbar-thumb{background:var(--border)}
+.cl-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.cl-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.cl-item:hover{background:var(--surface2);border-color:var(--border)}
+.cl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.cl-name{font-size:12px;font-weight:700;color:var(--text)}
+.cl-city{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ── LEGEND ── */
+.legend{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:400;background:rgba(13,21,38,.9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:12px;font-size:10px;font-weight:600}
+.lg-item{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.lg-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── MODAL ── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.moverlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid rgba(56,189,248,.22);border-radius:16px;width:480px;max-width:calc(100vw - 24px);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:translateY(24px);transition:transform .25s}
+.moverlay.open .modal{transform:translateY(0)}
+.mhead{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mhead h2{font-size:15px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mclose{background:var(--surface2);border:1px solid var(--border);border-radius:7px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:15px;transition:all .2s}
+.mclose:hover{border-color:var(--accent);color:var(--accent)}
+.mbody{padding:15px 18px;overflow-y:auto;flex:1}
+.mbody::-webkit-scrollbar{width:3px}
+.mbody::-webkit-scrollbar-thumb{background:var(--border)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.frow.full{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:inherit;font-size:12px;outline:none;transition:border-color .2s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--muted)}
+.fg select option{background:var(--surface)}
+.fg textarea{resize:vertical;min-height:56px}
+.coord-box{background:var(--surface2);border:1px solid rgba(56,189,248,.18);border-radius:9px;padding:10px 12px;margin-bottom:10px}
+.coord-box .cb-lbl{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.coord-box .cb-hint{font-size:11px;color:var(--muted);line-height:1.5}
+.coord-fields{display:flex;gap:10px;margin-top:8px}
+.coord-fields .fg{flex:1}
+.btn-pick{margin-top:8px;width:100%;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);border-radius:7px;padding:7px;color:var(--accent);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-pick:hover{background:rgba(56,189,248,.2)}
+.mfoot{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.btn-primary{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;padding:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-sec{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-sec:hover{border-color:var(--muted)}
+
+/* pick hint */
+.pick-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:1500;background:rgba(56,189,248,.95);color:#0b1120;border-radius:24px;padding:9px 22px;font-size:13px;font-weight:800;display:none;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(56,189,248,.4)}
+.pick-hint.show{display:block}
+
+/* toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--surface);border:1px solid var(--green);color:var(--green);border-radius:10px;padding:10px 20px;font-size:12px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* mob */
+.btn-mob{display:none;position:absolute;bottom:16px;left:16px;z-index:600;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 13px;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;align-items:center;gap:5px}
+@media(max-width:700px){
+  .sidebar{position:absolute;top:0;left:0;height:100%;transform:translateX(-100%);transition:transform .3s;z-index:600}
+  .sidebar.open{transform:translateX(0)}
+  .btn-mob{display:flex}
+  .hstats,.legend{display:none}
+}
+
+/* ── VIEW MODE TOGGLE ── */
+.view-toggle{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative;z-index:1000}
+.vt-btn{padding:4px 13px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:inherit;transition:all .2s;white-space:nowrap}
+.vt-btn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 2px 8px rgba(56,189,248,.3)}
+
+/* sebaran mode: dropline card (always visible, built into divIcon) */
+.sb-wrap{display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+.sb-card{background:rgba(13,21,38,.93);border:1px solid rgba(56,189,248,.35);border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.55);width:148px;transition:transform .15s,box-shadow .15s}
+.sb-wrap:hover .sb-card{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.7);border-color:rgba(56,189,248,.65)}
+.sb-card-head{padding:6px 8px;display:flex;gap:6px;align-items:center}
+.sb-av{width:26px;height:26px;border-radius:5px;overflow:hidden;border:1.5px solid rgba(56,189,248,.4);flex-shrink:0}
+.sb-av img{width:100%;height:100%;object-fit:cover}
+.sb-name{font-size:10px;font-weight:800;color:#f0f6ff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:98px}
+.sb-city{font-size:8px;color:#607898;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:98px}
+.sb-stars{color:#fbbf24;font-size:8px;margin-top:1px}
+.sb-body{padding:0 8px 6px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-tags{display:flex;flex-wrap:wrap;gap:2px;padding-top:5px}
+.sb-tag{background:rgba(129,140,248,.14);border:1px solid rgba(9, 102, 40, 0.22);border-radius:20px;padding:1px 5px;font-size:7px;font-weight:700;color:#818cf8}
+/* the vertical line — goes downward from dot */
+.sb-dot{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(56,189,248,.2),0 2px 8px rgba(0,0,0,.5);position:relative;flex-shrink:0}
+.sb-dot::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid currentColor;opacity:.3;animation:pulse-dot 2.2s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.5);opacity:.07}}
+.sb-line{width:2px;height:14px;background:linear-gradient(to bottom,rgba(56,189,248,.2),rgba(56,189,248,.8))}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🗺️</div>
+    <div>
+      <div class="logo-text">ResellerMap</div>
+      <div class="logo-sub">Peta Reseller Deli Nusantara</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="hstats">
+      <div class="hpill">📍 <b id="hTotal">—</b> Reseller</div>
+      <div class="hpill">🌏 <b id="hWilayah">—</b> Wilayah</div>
+      <div class="hpill">⭐ Rata-rata <b id="hRating">—</b></div>
+    </div>
+    <div class="view-toggle">
+      <button class="vt-btn on" id="vt-detail" onclick="setViewMode('detail')">🖱 Detail</button>
+      <button class="vt-btn" id="vt-sebaran" onclick="setViewMode('sebaran')">🔵 Sebaran</button>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="searchInput" type="text" placeholder="Cari nama / kota…"/>
+      </div>
+      <div class="flabel">Filter Wilayah</div>
+      <div class="chips" id="chips">
+        <div class="chip on" data-w="Semua">Semua</div>
+      </div>
+    </div>
+    <button class="btn-add-sb" onclick="openModal()">＋ Tambah Reseller Baru</button>
+    <div class="rlist">
+      <div class="rcount" id="rcount"></div>
+      <div id="rlistEl"></div>
+    </div>
+    <div class="export-bar">
+      <button class="btn-exp" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="btn-exp c2" onclick="copyJSON()">📋 Copy JSON</button>
+    </div>
+  </aside>
+
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="pick-hint" id="pickHint">🎯 Klik lokasi di peta untuk menentukan koordinat</div>
+    <div class="legend">
+      <span style="color:var(--muted);font-weight:800;font-size:9px;text-transform:uppercase;letter-spacing:.4px">Wilayah :</span>
+      <div class="lg-item"><div class="lg-dot" style="background:#0ea5e9"></div>Jawa</div>
+      <div class="lg-item"><div class="lg-dot" style="background:#10b981"></div>Sumatera</div>
+      <div class="lg-item"><div class="lg-dot" style="background:#f59e0b"></div>Kalimantan</div>
+      <div class="lg-item"><div class="lg-dot" style="background:#8b5cf6"></div>Sulawesi</div>
+      <div class="lg-item"><div class="lg-dot" style="background:#ec4899"></div>Bali &amp; NTT</div>
+      <div class="lg-item"><div class="lg-dot" style="background:#84cc16"></div>Papua</div>
+    </div>
+    <button class="btn-mob" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Daftar</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="moverlay" id="moverlay">
+  <div class="modal">
+    <div class="mhead">
+      <h2>✚ Tambah Reseller Baru</h2>
+      <div class="mclose" onclick="closeModal()">✕</div>
+    </div>
+    <div class="mbody">
+      <div class="frow">
+        <div class="fg"><label>Nama Toko *</label><input id="f_nama" placeholder="Toko Maju Bersama"/></div>
+        <div class="fg"><label>Kota *</label><input id="f_kota" placeholder="Jakarta Selatan"/></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Provinsi *</label><input id="f_provinsi" placeholder="DKI Jakarta"/></div>
+        <div class="fg"><label>Wilayah *</label>
+          <select id="f_wilayah">
+            <option value="">Pilih Wilayah</option>
+            <option>Jawa</option><option>Sumatera</option><option>Kalimantan</option>
+            <option>Sulawesi</option><option>Bali &amp; Nusa Tenggara</option><option>Papua</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>Alamat</label><input id="f_alamat" placeholder="Jl. Contoh No. 1"/></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>No. WhatsApp *</label><input id="f_telp" placeholder="628123456789" type="tel"/></div>
+        <div class="fg"><label>Rating (1–5)</label><input id="f_rating" type="number" min="1" max="5" step="0.1" value="4.5"/></div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>Produk / Kategori (pisahkan koma)</label><input id="f_produk" placeholder="Elektronik, Fashion, Gadget"/></div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>Deskripsi</label><textarea id="f_deskripsi" placeholder="Ceritakan singkat tentang toko ini…"></textarea></div>
+      </div>
+      <div class="frow full">
+        <div class="fg"><label>URL Foto (opsional)</label><input id="f_foto" placeholder="https://… (kosongkan = auto avatar)"/></div>
+      </div>
+      <div class="coord-box">
+        <div class="cb-lbl">📍 Koordinat Lokasi</div>
+        <div class="cb-hint">Klik <b style="color:var(--accent)">"Pilih di Peta"</b> lalu klik titik di peta, atau isi manual.</div>
+        <div class="coord-fields">
+          <div class="fg"><label>Latitude</label><input id="f_lat" placeholder="-6.2607" style="font-weight:700;color:var(--accent);text-align:center"/></div>
+          <div class="fg"><label>Longitude</label><input id="f_lng" placeholder="106.8106" style="font-weight:700;color:var(--accent);text-align:center"/></div>
+        </div>
+        <button class="btn-pick" onclick="startPick()">🎯 Pilih di Peta</button>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-sec" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="saveReseller()">💾 Simpan Reseller</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const WC={
+  "Jawa":"#0ea5e9","Sumatera":"#10b981","Kalimantan":"#f59e0b",
+  "Sulawesi":"#8b5cf6","Bali & Nusa Tenggara":"#ec4899","Papua":"#84cc16"
+};
+const wc=w=>WC[w]||"#64748b";
+const av=(n,c)=>`https://ui-avatars.com/api/?name=${encodeURIComponent(n)}&background=${c.replace('#','')}&color=fff&size=128&bold=true`;
+
+let DATA = [
+  {id:1,nama:"Juntos Bar and Grill",kota:"Jakarta Selatan",wilayah:"Jawa",provinsi:"DKI Jakarta",alamat:"Lotte Avenue Mall, Lantai LG, Karet Kuningan, Jakarta Selatan",telp:"",deskripsi:"Bar dan grill dengan pilihan cigar untuk pengalaman premium.",rating:4.7,produk:["Cigar","Bar"],lat:-6.2247,lng:106.8283},
+
+  {id:2,nama:"Devata Cigars",kota:"Badung",wilayah:"Bali & Nusa Tenggara",provinsi:"Bali",alamat:"Jl. Kayu Aya No.44, Seminyak, Badung, Bali",telp:"",deskripsi:"Toko cigar premium di kawasan wisata Seminyak.",rating:4.8,produk:["Cigar"],lat:-8.6900,lng:115.1600},
+
+  {id:3,nama:"Enteng Cigar & Tobacco",kota:"Yogyakarta",wilayah:"Jawa",provinsi:"DI Yogyakarta",alamat:"Jl. Margo Mulyo No.91, Yogyakarta",telp:"",deskripsi:"Toko cigar dan tembakau di pusat kota Yogyakarta.",rating:4.6,produk:["Cigar","Tobacco"],lat:-7.8014,lng:110.3647},
+
+  {id:4,nama:"Pandawa Cigar & Coffee Shop",kota:"Surabaya",wilayah:"Jawa",provinsi:"Jawa Timur",alamat:"Babatan Pratama XVIII, Wiyung, Surabaya",telp:"",deskripsi:"Cigar lounge dengan konsep coffee shop modern.",rating:4.7,produk:["Cigar","Coffee"],lat:-7.3000,lng:112.6800},
+
+  {id:5,nama:"Perfectos by Dayana",kota:"Jakarta Selatan",wilayah:"Jawa",provinsi:"DKI Jakarta",alamat:"Artotel Suites Mangkuluhur, Jakarta Selatan",telp:"",deskripsi:"Cigar lounge eksklusif di hotel premium.",rating:4.9,produk:["Premium Cigar"],lat:-6.2190,lng:106.8236},
+
+  {id:6,nama:"Cigar Man",kota:"Jakarta Selatan",wilayah:"Jawa",provinsi:"DKI Jakarta",alamat:"Pasar Santa, Kebayoran Baru, Jakarta Selatan",telp:"",deskripsi:"Cigar store di area lifestyle market populer.",rating:4.6,produk:["Cigar"],lat:-6.2383,lng:106.8145},
+
+  {id:7,nama:"Cigarman Coffee",kota:"Depok",wilayah:"Jawa",provinsi:"Jawa Barat",alamat:"Jl. Swadaya 1, Sawangan, Depok",telp:"",deskripsi:"Coffee shop dengan pengalaman menikmati cigar.",rating:4.5,produk:["Cigar","Coffee"],lat:-6.4025,lng:106.7942},
+
+  {id:8,nama:"Caesar Cigar",kota:"Jakarta Selatan",wilayah:"Jawa",provinsi:"DKI Jakarta",alamat:"Jl. Kemang Raya No.25, Jakarta Selatan",telp:"",deskripsi:"Cigar shop di kawasan lifestyle Kemang.",rating:4.7,produk:["Cigar"],lat:-6.2615,lng:106.8130},
+
+  {id:9,nama:"Javan Cigar",kota:"Tangerang Selatan",wilayah:"Jawa",provinsi:"Banten",alamat:"Jl. Bukit Pamulang Indah, Tangerang Selatan",telp:"",deskripsi:"Distributor dan retailer cigar lokal.",rating:4.6,produk:["Cigar"],lat:-6.3420,lng:106.7380},
+
+  {id:10,nama:"Hotel Grand Mercure Medan",kota:"Medan",wilayah:"Sumatera",provinsi:"Sumatera Utara",alamat:"Jl. Sutomo No.1, Medan",telp:"",deskripsi:"Hotel premium dengan fasilitas cigar lounge.",rating:4.7,produk:["Cigar Lounge"],lat:3.5952,lng:98.6722},
+
+  {id:11,nama:"The Padel",kota:"Medan",wilayah:"Sumatera",provinsi:"Sumatera Utara",alamat:"Jl. Putri Hijau, Medan",telp:"",deskripsi:"Lifestyle sport venue dengan akses cigar.",rating:4.5,produk:["Cigar"],lat:3.5890,lng:98.6730},
+
+  {id:12,nama:"Bali Cigar House",kota:"Badung",wilayah:"Bali & Nusa Tenggara",provinsi:"Bali",alamat:"Buduk, Mengwi, Badung, Bali",telp:"",deskripsi:"Rumah cigar dengan koleksi premium di Bali.",rating:4.8,produk:["Premium Cigar"],lat:-8.6200,lng:115.1700},
+
+  {id:13,nama:"Sigeria",kota:"Badung",wilayah:"Bali & Nusa Tenggara",provinsi:"Bali",alamat:"Canggu, Bali",telp:"",deskripsi:"Cigar spot di kawasan wisata Canggu.",rating:4.6,produk:["Cigar"],lat:-8.6500,lng:115.1300}
+].map(r=>({...r,foto:av(r.nama,wc(r.wilayah))}));
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let filtered=[...DATA],activeFilter='Semua',searchQ='',activeId=null;
+let MARKERS={},pickMode=false,pickMarker=null;
+let nextId=Math.max(...DATA.map(r=>r.id))+1;
+
+// ═══════════════════════════════════════════════
+//  MAP  (OpenStreetMap — always works)
+// ═══════════════════════════════════════════════
+const map=L.map('map',{center:[-2.5,118],zoom:5,zoomControl:false});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© <a href="https://openstreetmap.org/copyright" style="color:#38bdf8">OpenStreetMap</a>',maxZoom:19
+}).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+const starsStr=r=>{let s='';for(let i=0;i<Math.floor(r);i++)s+='★';if(r%1>=.5)s+='½';return s;};
+
+function makeIcon(r){
+  const color=wc(r.wilayah);
+  const lbl=r.nama.length>15?r.nama.slice(0,14)+'…':r.nama;
+  return L.divIcon({
+    html:`<div class="pin-wrap">
+      <div class="pin-head" style="border-color:${color}">
+        <img src="${r.foto}" onerror="this.src='${av(r.nama,color)}'"/>
+      </div>
+      <div class="pin-lbl" style="border-color:${color}55">${lbl}</div>
+    </div>`,
+    iconSize:[130,62],iconAnchor:[65,46],popupAnchor:[0,-52],className:''
+  });
+}
+
+function popupHTML(r){
+  const wa=`https://wa.me/${r.telp}?text=Halo%20${encodeURIComponent(r.nama)}%2C%20saya%20tertarik%20dengan%20produk%20Anda.`;
+  const gm=`https://www.google.com/maps?q=${r.lat},${r.lng}`;
+  return `<div class="pu-head">
+    <div class="pu-av"><img src="${r.foto}" onerror="this.src='${av(r.nama,wc(r.wilayah))}'"/></div>
+    <div>
+      <div class="pu-title">${r.nama}</div>
+      <div class="pu-city">📍 ${r.kota}, ${r.provinsi}</div>
+      <div class="pu-stars">${starsStr(r.rating)}<span> ${r.rating}/5.0</span></div>
+    </div>
+  </div>
+  <div class="pu-body">
+    <p class="pu-desc">${r.deskripsi}</p>
+    <div class="pu-tags">${r.produk.map(p=>`<span class="pu-tag">${p}</span>`).join('')}</div>
+    <div class="pu-addr">🏠 <span>${r.alamat}</span></div>
+    <div class="pu-actions">
+      <a href="${wa}" target="_blank" class="btn-wa">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="${gm}" target="_blank" class="btn-gm">🧭 Maps</a>
+    </div>
+  </div>`;
+}
+
+// Cluster list popup HTML
+function clusterHTML(list){
+  return `<div class="cl-popup">
+    <div class="cl-title">📌 ${list.length} Reseller di area ini</div>
+    ${list.map(r=>`<div class="cl-item" onclick="focusReseller(${r.id})">
+      <div class="cl-dot" style="background:${wc(r.wilayah)}"></div>
+      <div><div class="cl-name">${r.nama}</div><div class="cl-city">📍 ${r.kota}</div></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// Group resellers that are very close together
+function groupByProximity(list,threshold=0.04){
+  const used=new Set(),groups=[];
+  list.forEach(r=>{
+    if(used.has(r.id))return;
+    const nearby=list.filter(x=>!used.has(x.id)&&Math.abs(x.lat-r.lat)<threshold&&Math.abs(x.lng-r.lng)<threshold);
+    nearby.forEach(x=>used.add(x.id));
+    groups.push(nearby);
+  });
+  return groups;
+}
+
+// ═══════════════════════════════════════════════
+//  ADD MARKERS
+// ═══════════════════════════════════════════════
+function addMarkerForReseller(r){
+  const m=L.marker([r.lat,r.lng],{icon:makeIcon(r),riseOnHover:true}).addTo(map);
+  m.on('click',()=>{
+    // Check if there are other markers very close
+    const nearby=DATA.filter(x=>x.id!==r.id&&map.hasLayer(MARKERS[x.id])&&
+      Math.abs(x.lat-r.lat)<0.04&&Math.abs(x.lng-r.lng)<0.04);
+    if(nearby.length>0){
+      // show list popup
+      L.popup({maxWidth:260,className:''})
+        .setLatLng([r.lat,r.lng])
+        .setContent(clusterHTML([r,...nearby]))
+        .openOn(map);
+    } else {
+      L.popup({maxWidth:290,className:''})
+        .setLatLng([r.lat,r.lng])
+        .setContent(popupHTML(r))
+        .openOn(map);
+    }
+    highlightCard(r.id);
+  });
+  MARKERS[r.id]=m;
+}
+
+// ═══════════════════════════════════════════════
+//  FOCUS / HIGHLIGHT
+// ═══════════════════════════════════════════════
+function focusReseller(id){
+  const r=DATA.find(x=>x.id===id);if(!r)return;
+  map.closePopup();
+  document.getElementById('sidebar').classList.remove('open');
+  map.flyTo([r.lat,r.lng],14,{duration:1,easeLinearity:.5});
+  setTimeout(()=>{
+    if(MARKERS[id]){
+      L.popup({maxWidth:290}).setLatLng([r.lat,r.lng]).setContent(popupHTML(r)).openOn(map);
+    }
+  },700);
+  highlightCard(id);
+}
+
+function highlightCard(id){
+  activeId=id;
+  document.querySelectorAll('.rcard').forEach(c=>c.classList.remove('on'));
+  const el=document.getElementById(`card-${id}`);
+  if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER SIDEBAR LIST
+// ═══════════════════════════════════════════════
+function renderList(list){
+  const el=document.getElementById('rlistEl');
+  document.getElementById('rcount').innerHTML=`Menampilkan <b>${list.length}</b> dari ${DATA.length} reseller`;
+  if(!list.length){
+    el.innerHTML=`<div style="text-align:center;padding:32px 16px;color:var(--muted)"><div style="font-size:26px;margin-bottom:6px">🔍</div><div style="font-size:12px">Tidak ada hasil</div></div>`;
+    return;
+  }
+  el.innerHTML='';
+  list.forEach(r=>{
+    const c=wc(r.wilayah);
+    const d=document.createElement('div');
+    d.className=`rcard${activeId===r.id?' on':''}`;
+    d.id=`card-${r.id}`;
+    d.innerHTML=`<div class="rcard-av"><img src="${r.foto}" onerror="this.src='${av(r.nama,c)}'"/></div>
+      <div class="rcard-body">
+        <div class="rcard-name">${r.nama}</div>
+        <div class="rcard-city">📍 ${r.kota}</div>
+        <div class="rcard-rat">${starsStr(r.rating)} <span style="color:var(--muted);font-size:9px">${r.rating}</span></div>
+      </div>
+      <div class="wbadge" style="background:${c}22;color:${c};border:1px solid ${c}44">${r.wilayah.split(' ')[0]}</div>`;
+    d.onclick=()=>focusReseller(r.id);
+    el.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  FILTER
+// ═══════════════════════════════════════════════
+function applyFilter(){
+  filtered=DATA.filter(r=>{
+    const mw=activeFilter==='Semua'||r.wilayah===activeFilter;
+    const q=searchQ.toLowerCase();
+    const ms=!q||r.nama.toLowerCase().includes(q)||r.kota.toLowerCase().includes(q)||r.provinsi.toLowerCase().includes(q);
+    return mw&&ms;
+  });
+  DATA.forEach(r=>{
+    if(!MARKERS[r.id])return;
+    const show=filtered.some(x=>x.id===r.id);
+    if(show&&!map.hasLayer(MARKERS[r.id]))MARKERS[r.id].addTo(map);
+    if(!show&&map.hasLayer(MARKERS[r.id]))map.removeLayer(MARKERS[r.id]);
+  });
+  renderList(filtered);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT CHIPS + STATS
+// ═══════════════════════════════════════════════
+function initChips(){
+  const el=document.getElementById('chips');
+  const ws=[...new Set(DATA.map(r=>r.wilayah))].sort();
+  ws.forEach(w=>{
+    const d=document.createElement('div');d.className='chip';d.dataset.w=w;
+    d.textContent=w.split(' & ')[0];
+    d.onclick=()=>{activeFilter=w;setChip(d);applyFilter();};
+    el.appendChild(d);
+  });
+  el.querySelector('[data-w="Semua"]').onclick=function(){activeFilter='Semua';setChip(this);applyFilter();};
+}
+function setChip(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+function updateStats(){
+  document.getElementById('hTotal').textContent=DATA.length;
+  document.getElementById('hWilayah').textContent=[...new Set(DATA.map(r=>r.wilayah))].length;
+  document.getElementById('hRating').textContent=(DATA.reduce((s,r)=>s+r.rating,0)/DATA.length).toFixed(1);
+}
+
+document.getElementById('searchInput').oninput=e=>{searchQ=e.target.value;applyFilter();};
+
+function init(){initChips();updateStats();DATA.forEach(r=>addMarkerForReseller(r));renderList(DATA);}
+init();
+
+// ═══════════════════════════════════════════════
+//  PICK MODE
+// ═══════════════════════════════════════════════
+function startPick(){
+  pickMode=true;
+  document.getElementById('moverlay').style.zIndex=800;
+  document.getElementById('pickHint').classList.add('show');
+  map.getContainer().style.cursor='crosshair';
+}
+map.on('click',e=>{
+  if(!pickMode)return;
+  const{lat,lng}=e.latlng;
+  document.getElementById('f_lat').value=lat.toFixed(6);
+  document.getElementById('f_lng').value=lng.toFixed(6);
+  if(pickMarker)map.removeLayer(pickMarker);
+  pickMarker=L.circleMarker([lat,lng],{radius:9,color:'#38bdf8',fillColor:'#38bdf8',fillOpacity:.7,weight:2}).addTo(map);
+  pickMode=false;
+  document.getElementById('moverlay').style.zIndex=2000;
+  document.getElementById('pickHint').classList.remove('show');
+  map.getContainer().style.cursor='';
+  openModal();
+});
+
+// ═══════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════
+function openModal(){document.getElementById('moverlay').classList.add('open');}
+function closeModal(){
+  document.getElementById('moverlay').classList.remove('open');
+  if(pickMarker){map.removeLayer(pickMarker);pickMarker=null;}
+  pickMode=false;document.getElementById('pickHint').classList.remove('show');
+  map.getContainer().style.cursor='';
+}
+document.getElementById('moverlay').onclick=e=>{if(e.target===document.getElementById('moverlay'))closeModal();};
+
+function saveReseller(){
+  const nama=document.getElementById('f_nama').value.trim();
+  const kota=document.getElementById('f_kota').value.trim();
+  const provinsi=document.getElementById('f_provinsi').value.trim();
+  const wilayah=document.getElementById('f_wilayah').value;
+  const alamat=document.getElementById('f_alamat').value.trim()||kota;
+  const telp=document.getElementById('f_telp').value.replace(/\D/g,'');
+  const rating=Math.min(5,Math.max(1,parseFloat(document.getElementById('f_rating').value)||4.5));
+  const produk=document.getElementById('f_produk').value.trim().split(',').map(s=>s.trim()).filter(Boolean);
+  const deskripsi=document.getElementById('f_deskripsi').value.trim()||'Reseller resmi Indonesia.';
+  const fotoIn=document.getElementById('f_foto').value.trim();
+  const lat=parseFloat(document.getElementById('f_lat').value);
+  const lng=parseFloat(document.getElementById('f_lng').value);
+
+  if(!nama||!kota||!provinsi||!wilayah||!telp){toast('⚠️ Lengkapi field wajib (nama, kota, provinsi, wilayah, WhatsApp)','#f87171');return;}
+  if(isNaN(lat)||isNaN(lng)){toast('⚠️ Koordinat belum diisi. Klik "Pilih di Peta" atau isi manual.','#f87171');return;}
+
+  const foto=fotoIn||av(nama,wc(wilayah));
+  const r={id:nextId++,nama,kota,wilayah,provinsi,alamat,telp,deskripsi,foto,rating,produk:produk.length?produk:['Umum'],lat,lng};
+  DATA.push(r);
+  addMarkerForReseller(r);
+  updateStats();
+
+  // Add chip if new wilayah
+  if(![...document.querySelectorAll('.chip')].some(c=>c.dataset.w===wilayah)){
+    const d=document.createElement('div');d.className='chip';d.dataset.w=wilayah;
+    d.textContent=wilayah.split(' & ')[0];
+    d.onclick=()=>{activeFilter=wilayah;setChip(d);applyFilter();};
+    document.getElementById('chips').appendChild(d);
+  }
+  nextId=Math.max(...DATA.map(x=>x.id))+1;
+  filtered=[...DATA];
+  applyFilter();
+  ['f_nama','f_kota','f_provinsi','f_alamat','f_telp','f_produk','f_deskripsi','f_foto','f_lat','f_lng'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('f_wilayah').value='';document.getElementById('f_rating').value='4.5';
+  closeModal();
+  setTimeout(()=>focusReseller(r.id),300);
+  toast(`✅ "${nama}" berhasil ditambahkan!`,'#34d399');
+}
+
+// ═══════════════════════════════════════════════
+//  EXPORT JSON
+// ═══════════════════════════════════════════════
+function exportJSON(){
+  const a=document.createElement('a');
+  a.href='data:application/json,'+encodeURIComponent(JSON.stringify(DATA,null,2));
+  a.download='resellers.json';a.click();
+  toast('⬇️ File resellers.json berhasil didownload!','#34d399');
+}
+function copyJSON(){
+  navigator.clipboard.writeText(JSON.stringify(DATA,null,2))
+    .then(()=>toast('📋 JSON berhasil disalin ke clipboard!','#818cf8'))
+    .catch(()=>toast('❌ Gagal menyalin','#f87171'));
+}
+
+// ═══════════════════════════════════════════════
+//  VIEW MODE (Detail vs Sebaran)
+// ═══════════════════════════════════════════════
+let viewMode='detail';
+let SEBARAN_MARKERS={};
+
+function setViewMode(mode){
+  viewMode=mode;
+  document.getElementById('vt-detail').classList.toggle('on',mode==='detail');
+  document.getElementById('vt-sebaran').classList.toggle('on',mode==='sebaran');
+
+  if(mode==='sebaran'){
+    map.closePopup();
+    DATA.forEach(r=>{if(MARKERS[r.id]&&map.hasLayer(MARKERS[r.id]))map.removeLayer(MARKERS[r.id]);});
+    buildSebaranMarkers(filtered);
+  } else {
+    Object.values(SEBARAN_MARKERS).forEach(m=>map.removeLayer(m));
+    SEBARAN_MARKERS={};
+    filtered.forEach(r=>{
+      if(MARKERS[r.id]&&!map.hasLayer(MARKERS[r.id]))MARKERS[r.id].addTo(map);
+    });
+  }
+}
+
+function makeSebaranIcon(r){
+  const color=wc(r.wilayah);
+  const tags=r.produk.slice(0,2).map(p=>`<span class="sb-tag">${p}</span>`).join('');
+  const stars=starsStr(r.rating);
+  const html=`<div class="sb-wrap">
+    <div class="sb-card">
+      <div class="sb-card-head">
+        <div class="sb-av"><img src="${r.foto}" onerror="this.src='${av(r.nama,color)}'"/></div>
+        <div style="min-width:0">
+          <div class="sb-name">${r.nama}</div>
+          <div class="sb-city">📍 ${r.kota}</div>
+          <div class="sb-stars">${stars} <span style="color:#607898;font-size:7px">${r.rating}</span></div>
+        </div>
+      </div>
+      <div class="sb-body">
+        <div class="sb-tags">${tags}</div>
+      </div>
+    </div>
+    <div class="sb-line"></div>
+    <div class="sb-dot" style="background:${color};color:${color}"></div>
+  </div>`;
+  // card ~82px + line 14 + dot 11 = ~107, anchor at dot center
+  return L.divIcon({html,iconSize:[148,107],iconAnchor:[74,107],popupAnchor:[0,-107],className:''});
+}
+
+function buildSebaranMarkers(list){
+  Object.values(SEBARAN_MARKERS).forEach(m=>map.removeLayer(m));
+  SEBARAN_MARKERS={};
+  list.forEach(r=>{
+    const m=L.marker([r.lat,r.lng],{icon:makeSebaranIcon(r),zIndexOffset:50}).addTo(map);
+    m.on('click',()=>{
+      setViewMode('detail');
+      setTimeout(()=>focusReseller(r.id),80);
+    });
+    SEBARAN_MARKERS[r.id]=m;
+  });
+}
+
+// Patch applyFilter so sebaran markers also update on filter change
+const _origApplyFilter=applyFilter;
+applyFilter=function(){
+  _origApplyFilter();
+  if(viewMode==='sebaran'){
+    DATA.forEach(r=>{if(MARKERS[r.id]&&map.hasLayer(MARKERS[r.id]))map.removeLayer(MARKERS[r.id]);});
+    buildSebaranMarkers(filtered);
+  }
+};
+
+let toastTimer;
+function toast(msg,color='#34d399'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.borderColor=color;el.style.color=color;
+  el.classList.add('show');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
